@@ -7,6 +7,9 @@ from __future__ import annotations
 
 LANGS = ("ko", "en")
 LANG_LABELS = {"ko": "한국어", "en": "English"}
+# The same in both languages, so it can always be found. ":material/language:" is Streamlit's
+# globe icon (the one on the Apple fn / globe key).
+LANGUAGE_BUTTON = ":material/language: Language"
 DEFAULT = "ko"
 
 TEXT = {
@@ -15,7 +18,6 @@ TEXT = {
         "ko": "짧은 대사 장면을 넣으면, 카메라를 어디에 어떻게 둘지 정한 3컷 그림 콘티(스토리보드)를 만들어 줘요.",
         "en": "Type a short dialogue scene and get a 3-picture plan (storyboard) that shows where to put the camera, and why.",
     },
-    "lang_label": {"ko": "언어 / Language", "en": "Language / 언어"},
     "input_title": {"ko": "장면 입력", "en": "Your scene"},
     "load_sample": {"ko": "예시 불러오기", "en": "Load the sample"},
     "live_toggle": {"ko": "라이브 AI 모드 (내 컴퓨터의 AI 모델)", "en": "Live AI mode (an AI model on your computer)"},
@@ -128,8 +130,8 @@ TEXT = {
     },
     "compare_pick": {"ko": "비교할 앵글", "en": "Angle to compare"},
     "compare_note": {
-        "ko": "다른 앵글이 틀린 것은 아니에요. 다른 느낌을 줄 뿐이에요. ‘이렇게 찍는 이유’는 항상 추천 앵글을 설명해요.",
-        "en": "Other angles are not wrong. They give a different feeling. “Why this shot” always explains the suggested angle.",
+        "ko": "다른 앵글이 틀린 것은 아니에요. 다른 느낌을 줄 뿐이에요. ‘이렇게 찍는 이유’는 추천 앵글에서 설명하고 있어요.",
+        "en": "Other angles are not wrong. They give a different feeling. “Why this shot” is explained for the suggested angle.",
     },
     "suggested": {"ko": "추천", "en": "Suggested"},
     "other": {"ko": "다른 앵글", "en": "Other"},

@@ -324,9 +324,5 @@ with right:
             st.caption(t(lang, "sketch_problem", reason=sketch_problem_text()))
         st.markdown(cards.assumptions_html(data.get("assumptions", []), lang), unsafe_allow_html=True)
 
-        st.subheader(t(lang, "suggest_title"))
-        st.caption(t(lang, "suggest_caption"))
-        st.markdown(cards.suggestions_html(data["suggestions"], lang), unsafe_allow_html=True)
-
 st.divider()
 st.caption(t(lang, "footer") + (t(lang, "footer_rough") if SKETCH_PROBLEM is None else ""))
