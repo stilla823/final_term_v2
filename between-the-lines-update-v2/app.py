@@ -29,6 +29,10 @@ except Exception as error:  # noqa: BLE001
     sketch = components = None
     SKETCH_PROBLEM = f"{type(error).__name__}: {error}"
 
+# Globe icon + "Language", the same in both languages. Kept here too, so this file also works
+# with an older i18n.py that does not define it.
+LANGUAGE_BUTTON = getattr(i18n, "LANGUAGE_BUTTON", ":material/language: Language")
+
 st.set_page_config(page_title="Between the Lines", page_icon="🎬", layout="wide")
 st.markdown(cards.CSS, unsafe_allow_html=True)
 
@@ -40,15 +44,61 @@ def get_catalogs():
 
 CAT = get_catalogs()
 
-for key, value in {
-    "lang": i18n.DEFAULT, "cast_n": 2, "dialogue": "", "location": "indoor", "intention": "",
-    "live": False, "output": None,
-}.items():
+# The scene the user submitted lives under these plain keys. They are never widget keys.
+# Each language has its own set of input widgets (keys like "w_cast_n_en"), copied from and to
+# these values. Switching the language therefore never asks a widget to read a choice that was
+# stored under the other language's labels ("2명" vs "2"), which is what crashed the app.
+FIELDS = ("live", "cast_n", "dialogue", "location", "intention")
+DEFAULTS = {"live": False, "cast_n": 2, "dialogue": "", "location": "indoor", "intention": ""}
+
+for key, value in {"lang": i18n.DEFAULT, "output": None, **DEFAULTS}.items():
     st.session_state.setdefault(key, value)
 
 
 def L() -> str:
-    return i18n.norm(st.session_state["lang"])
+    return i18n.norm(st.session_state.get("lang"))
+
+
+def wkey(name: str, lang: str = "") -> str:
+    return f"w_{name}_{lang or L()}"
+
+
+def clean(name: str, value):
+    """Turn any stored value into a valid one, so a strange widget value can never crash the page."""
+    if name == "cast_n":
+        if value in (1, 2):
+            return value
+        digits = "".join(ch for ch in str(value) if ch.isdigit())
+        return int(digits) if digits in ("1", "2") else DEFAULTS["cast_n"]
+    if name == "location":
+        return value if value in scene.LOCATIONS else DEFAULTS["location"]
+    if name == "live":
+        return bool(value)
+    return value if isinstance(value, str) else DEFAULTS[name]
+
+
+for name in FIELDS:
+    st.session_state[name] = clean(name, st.session_state[name])
+
+
+def reset_widgets():
+    """Forget the input widgets of both languages; they are filled again from the saved values."""
+    for name in FIELDS:
+        for lang in i18n.LANGS:
+            st.session_state.pop(wkey(name, lang), None)
+
+
+def seed_widgets():
+    """Before the form is drawn: give the widgets of the current language the saved values."""
+    for name in FIELDS:
+        if wkey(name) not in st.session_state:
+            st.session_state[wkey(name)] = st.session_state[name]
+
+
+def commit_form():
+    """The form was submitted: keep what the user entered as the saved values."""
+    for name in FIELDS:
+        st.session_state[name] = clean(name, st.session_state.get(wkey(name), st.session_state[name]))
 
 
 def load_sample(to_demo: bool = False):
@@ -59,6 +109,7 @@ def load_sample(to_demo: bool = False):
     )
     if to_demo:
         st.session_state["live"] = False
+    reset_widgets()
 
 
 def request_retry():
@@ -66,12 +117,15 @@ def request_retry():
 
 
 def on_language_change():
-    """Swap the sample text into the new language, and redo the check so messages follow the language."""
+    """Swap the sample text into the new language, and redo the check so messages follow the language.
+
+    Only the saved values are read here, never the widgets of the old language."""
     form = scene.snapshot(st.session_state["cast_n"], st.session_state["dialogue"],
                           st.session_state["location"], st.session_state["intention"])
     if pipeline.sample_language(form, CAT) not in (None, L()):
         sample = pipeline.sample(CAT, L())
         st.session_state.update(dialogue=sample["dialogue"], intention=sample["intention"])
+    reset_widgets()
     if st.session_state["output"] is not None and not st.session_state["live"]:
         st.session_state["_retry"] = True
 
@@ -127,9 +181,11 @@ def show_compare(index: int, shot: dict, template: dict) -> None:
         return
     others = cards.other_angles(shot, CAT["angle_order"])
     other_id = st.radio(
-        t(lang, "compare_pick"), others, key=f"compare_angle_{index}", horizontal=True,
+        t(lang, "compare_pick"), others, key=f"compare_angle_{index}_{lang}", horizontal=True,
         format_func=lambda a: i18n.name_with_term(CAT["angles"][a], lang),
     )
+    if other_id not in others:  # never trust a stored choice blindly
+        other_id = others[0]
     page = None
     if SKETCH_PROBLEM is None:
         try:
@@ -154,16 +210,24 @@ def live_help():
 
 
 # ------------------------------------------------------------ header and language
-head, lang_box = st.columns([8, 3])
+def language_menu():
+    """A small "🌐 Language" button at the top right that opens the language choice.
+
+    The labels never change with the language (한국어 is always 한국어), so this widget is safe."""
+    kwargs = dict(key="lang", format_func=i18n.LANG_LABELS.get, on_change=on_language_change)
+    if hasattr(st, "popover"):
+        with st.popover(LANGUAGE_BUTTON):
+            st.radio(LANGUAGE_BUTTON, list(i18n.LANGS), label_visibility="collapsed", **kwargs)
+    else:  # Streamlit older than 1.32: a plain switch with the same label
+        st.radio(LANGUAGE_BUTTON, list(i18n.LANGS), horizontal=True, **kwargs)
+
+
+_, lang_box = st.columns([5, 1])
 with lang_box:
-    st.radio(
-        t(L(), "lang_label"), list(i18n.LANGS), key="lang", horizontal=True,
-        format_func=i18n.LANG_LABELS.get, on_change=on_language_change,
-    )
+    language_menu()
 lang = L()
-with head:
-    st.title("Between the Lines")
-    st.caption(t(lang, "app_caption"))
+st.title("Between the Lines")
+st.caption(t(lang, "app_caption"))
 
 left, right = st.columns([4, 8], gap="large")
 
@@ -176,23 +240,25 @@ with left:
     # Everything the user types sits in one form. Nothing is sent to the server, and the page
     # does not rerun, until the user presses the submit button. Moving from one field to the
     # next therefore cannot reset what was typed.
-    with st.form("scene_form", clear_on_submit=False):
-        st.toggle(t(lang, "live_toggle"), key="live", help=t(lang, "live_toggle_help"))
-        st.radio(t(lang, "cast"), [1, 2], key="cast_n", horizontal=True, format_func=lambda n: t(lang, "cast_n", n=n))
+    seed_widgets()
+    with st.form(f"scene_form_{lang}", clear_on_submit=False):
+        st.toggle(t(lang, "live_toggle"), key=wkey("live"), help=t(lang, "live_toggle_help"))
+        st.radio(t(lang, "cast"), [1, 2], key=wkey("cast_n"), horizontal=True,
+                 format_func=lambda n: t(lang, "cast_n", n=n))
         st.text_area(
-            t(lang, "dialogue"), key="dialogue", height=170,
+            t(lang, "dialogue"), key=wkey("dialogue"), height=170,
             placeholder=t(lang, "dialogue_placeholder"), help=t(lang, "dialogue_help"),
         )
         st.caption(t(lang, "dialogue_caption"))
         st.selectbox(
-            t(lang, "location"), list(scene.LOCATIONS), key="location",
+            t(lang, "location"), list(scene.LOCATIONS), key=wkey("location"),
             format_func=lambda k: i18n.pick(i18n.LOCATIONS[k], lang), help=t(lang, "location_help"),
         )
         st.text_input(
-            t(lang, "intention"), key="intention", help=t(lang, "intention_help"),
+            t(lang, "intention"), key=wkey("intention"), help=t(lang, "intention_help"),
             placeholder=t(lang, "intention_placeholder"),
         )
-        generate_clicked = st.form_submit_button(t(lang, "make"), type="primary")
+        generate_clicked = st.form_submit_button(t(lang, "make"), type="primary", on_click=commit_form)
 
     messages = st.container()
 
