@@ -1,0 +1,98 @@
+{
+  "_about": "Composition templates created for the Between the Lines project (CC BY 4.0). A template says what is in the frame; the camera angle is chosen separately. Every text has a Korean (ko) and an English (en) version. The plain name comes first; the film term is kept in 'term' so beginners can learn it.",
+  "templates": [
+    {
+      "id": "medium_two_shot",
+      "shot_size": "medium two-shot",
+      "roles": [
+        "left",
+        "right"
+      ],
+      "required_roles": [
+        "left",
+        "right"
+      ],
+      "name": {
+        "ko": "두 사람, 허리 위까지",
+        "en": "Two people, waist up"
+      },
+      "term": {
+        "ko": "미디엄 투샷",
+        "en": "medium two-shot"
+      },
+      "effect": {
+        "ko": "두 사람을 한 화면에 함께 담아요. 둘 사이의 거리와 관계가 잘 보여요.",
+        "en": "Both people are in one frame. You can see how close they are and how they relate."
+      }
+    },
+    {
+      "id": "ots_close_up",
+      "shot_size": "over-the-shoulder close-up",
+      "roles": [
+        "subject",
+        "foreground"
+      ],
+      "required_roles": [
+        "subject",
+        "foreground"
+      ],
+      "name": {
+        "ko": "어깨 너머로 얼굴 가까이",
+        "en": "Close on a face, over a shoulder"
+      },
+      "term": {
+        "ko": "오버 더 숄더 클로즈업",
+        "en": "over-the-shoulder close-up"
+      },
+      "effect": {
+        "ko": "한 사람의 표정을 크게 보여 줘요. 앞에 걸친 상대의 어깨가 둘 사이의 거리를 느끼게 해요.",
+        "en": "One face fills the frame. The other person's shoulder in front shows the distance between them."
+      }
+    },
+    {
+      "id": "wide_empty_space",
+      "shot_size": "wide shot with empty space",
+      "roles": [
+        "figure",
+        "absent"
+      ],
+      "required_roles": [
+        "figure"
+      ],
+      "name": {
+        "ko": "멀리서 넓게, 빈 공간과 함께",
+        "en": "From far away, with empty space"
+      },
+      "term": {
+        "ko": "와이드 샷",
+        "en": "wide shot"
+      },
+      "effect": {
+        "ko": "사람을 작게 두고 주변을 넓게 보여 줘요. 비어 있는 자리가 외로움이나 상실감을 만들어요.",
+        "en": "The person is small and the space around them is large. The empty space feels lonely or like a loss."
+      }
+    },
+    {
+      "id": "single_medium",
+      "shot_size": "single-character medium shot",
+      "roles": [
+        "figure"
+      ],
+      "required_roles": [
+        "figure"
+      ],
+      "name": {
+        "ko": "한 사람, 허리 위까지",
+        "en": "One person, waist up"
+      },
+      "term": {
+        "ko": "미디엄 샷",
+        "en": "medium shot"
+      },
+      "effect": {
+        "ko": "한 사람의 몸짓과 표정을 함께 보여 줘요.",
+        "en": "You see one person's body language and face together."
+      }
+    }
+  ]
+}

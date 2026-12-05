@@ -1,0 +1,66 @@
+{
+  "_about": "Camera angle catalog written for the Between the Lines project (CC BY 4.0). It summarizes common film-grammar conventions in the author's own words. Every text has a Korean (ko) and an English (en) version.",
+  "disclaimer": {
+    "ko": "앵글이 주는 느낌은 정해진 규칙이 아니에요. 영화에서 자주 쓰여 온 경향일 뿐이라, 이야기와 연기, 앞뒤 장면에 따라 다르게 느껴질 수 있어요.",
+    "en": "What an angle feels like is not a fixed rule. It is a habit that films often use, so the story, the acting and the shots around it can change how it feels."
+  },
+  "angles": [
+    {
+      "id": "low",
+      "name": {
+        "ko": "아래에서 올려다보기",
+        "en": "Looking up"
+      },
+      "term": {
+        "ko": "로우 앵글",
+        "en": "low angle"
+      },
+      "camera": {
+        "ko": "카메라를 사람보다 낮게 두고 위를 향해 찍어요.",
+        "en": "The camera is lower than the person and points up."
+      },
+      "effect": {
+        "ko": "사람이 크고 강해 보여요. 자신감이 있거나 상황을 쥐고 있는 느낌을 줘요.",
+        "en": "The person looks big and strong, confident, or in control."
+      }
+    },
+    {
+      "id": "eye_level",
+      "name": {
+        "ko": "눈높이에서 보기",
+        "en": "At eye height"
+      },
+      "term": {
+        "ko": "아이레벨",
+        "en": "eye level"
+      },
+      "camera": {
+        "ko": "카메라를 사람의 눈과 같은 높이에 둬요. 그림의 점선이 눈높이예요.",
+        "en": "The camera is at the same height as the person's eyes. The dotted line in the drawing shows that height."
+      },
+      "effect": {
+        "ko": "자연스럽고 치우침이 없어요. 관객이 같은 높이에서 보니까 두 사람이 대등해 보여요.",
+        "en": "It feels natural and neutral. The audience sees from the same height, so the two people look equal."
+      }
+    },
+    {
+      "id": "high",
+      "name": {
+        "ko": "위에서 내려다보기",
+        "en": "Looking down"
+      },
+      "term": {
+        "ko": "하이 앵글",
+        "en": "high angle"
+      },
+      "camera": {
+        "ko": "카메라를 사람보다 높게 두고 아래를 향해 찍어요.",
+        "en": "The camera is higher than the person and points down."
+      },
+      "effect": {
+        "ko": "사람이 작고 약해 보여요. 불안하거나 외롭거나 눌려 있는 느낌을 줘요.",
+        "en": "The person looks small and weak. It feels anxious, lonely, or under pressure."
+      }
+    }
+  ]
+}
